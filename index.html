@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Dine Pro — Digital Menu & Ordering</title>
+    <style>
+        :root {
+            --bg: #090a0f;
+            --surface: #13151d;
+            --surface-2: #1c1f2b;
+            --gold: #e2b842;
+            --gold-hover: #f3ca52;
+            --text: #f4f5f8;
+            --muted: #9499ad;
+            --border: #282c3d;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 95px; line-height: 1.5; }
+
+        header {
+            background: rgba(19, 21, 29, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 18px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-wrap {
+            max-width: 1040px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo { font-size: 1.25rem; font-weight: 800; color: var(--gold); cursor: pointer; letter-spacing: 0.5px; }
+        .logo span { color: var(--text); font-weight: 400; font-size: 0.85rem; }
+        .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .btn {
+            background: var(--gold);
+            color: #0b0c10;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn:hover { background: var(--gold-hover); }
+        .btn-outline {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn-success { background: var(--success); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-danger { background: var(--danger); color: #fff; border: none; padding: 6px 11px; border-radius: 6px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
+
+        .container { max-width: 1040px; margin: 20px auto; padding: 0 16px; }
+        .card-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .hero {
+            background: linear-gradient(145deg, #161924, #0f1118);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px 22px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .hero h1 { font-size: 1.5rem; color: var(--gold); margin-bottom: 6px; }
+        .hero p { color: var(--muted); font-size: 0.92rem; max-width: 580px; }
+
+        .pricing-banner {
+            background: linear-gradient(135deg, #1f1810, #382914);
+            border: 1px solid var(--gold);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 14px;
+            margin-bottom: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 16px;
+        }
+        .item-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .item-card img { width: 100%; height: 160px; object-fit: cover; background: var(--surface-2); }
+        .item-body { padding: 15px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .item-title { font-size: 1.05rem; font-weight: 700; color: #fff; }
+        .muted { color: var(--muted); font-size: 0.84rem; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+        label { display: block; font-size: 0.83rem; color: var(--muted); margin-top: 12px; font-weight: 600; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            margin-top: 5px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 0.92rem;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+
+        .badge { padding: 4px 9px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .badge-active { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .badge-expired { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+        .alert-warn {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid var(--warning);
+            color: #fcd34d;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+
+        .qr-frame {
+            background: #ffffff;
+            color: #000000;
+            padding: 16px;
+            border-radius: 12px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .url-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            color: var(--gold);
+            word-break: break-all;
+        }
+
+        .cart-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: var(--surface);
+            border-top: 2px solid var(--gold);
+            padding: 13px 18px;
+            display: none;
+            z-index: 90;
+        }
+        .cart-wrap { max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        .modal-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            max-width: 520px;
+            margin: 24px auto;
+            padding: 20px;
+            border-radius: 14px;
+        }
+        .modal-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+        .hidden { display: none !important; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="nav-wrap">
+        <div class="logo" onclick="switchView('homeView')">QR DINE PRO <span>| Digital Menu Platform</span></div>
+        <div class="nav-btns">
+            <button class="btn-outline" onclick="switchView('homeView')">All Restaurants</button>
+            <button class="btn" onclick="openModal('registerModal')">+ Register Restaurant</button>
+            <button class="btn-outline" onclick="openOwnerLogin()">Restaurant Login</button>
+            <button class="btn-outline" style="border-color:#555; color:#aaa;" onclick="openSuperAdmin()">Platform Admin</button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- 1. HOME / RESTAURANT DIRECTORY -->
+    <section id="homeView">
+        <div class="hero">
+            <div>
+                <h1>Apne Restaurant ka Digital QR Menu Banayein</h1>
+                <p>Digital menu card, direct UPI payments, customer ratings aur table ordering. 1 day ka Free Trial included, uske baad sirf ₹299/month.</p>
+                
+                <div class="pricing-banner">
+                    <strong style="color:var(--gold); font-size:1rem;">transparent Pricing Model:</strong>
+                    <p style="font-size: 0.88rem; margin-top:2px;">• <strong>1-Day Free Trial:</strong> Pehle 24 ghante sab kuch bilkul free.<br>• <strong>Monthly Plan:</strong> Sirf ₹299/mahina (Super Admin dwara manage). Automatic billing reminder & lock system.</p>
+                </div>
+            </div>
+            <button class="btn" style="padding: 12px 20px; font-size: 0.95rem;" onclick="openModal('registerModal')">Apna Store Banayein &rarr;</button>
+        </div>
+
+        <div class="card-panel">
+            <div class="flex-between" style="flex-wrap:wrap;">
+                <h2 style="font-size: 1.1rem; color: var(--gold);">Live Restaurants & Cafes</h2>
+                <input type="text" id="searchInput" style="max-width: 320px; margin-top:0;" placeholder="Restaurant ya city search karein..." oninput="renderDirectory()">
+            </div>
+        </div>
+
+        <div id="directoryGrid" class="grid">
+            <p class="muted">Restaurants load ho rahe hain...</p>
+        </div>
+    </section>
+
+    <!-- 2. CUSTOMER STOREFRONT (OPENED VIA QR SCAN) -->
+    <section id="storeView" class="hidden">
+        <div class="card-panel">
+            <div class="flex-between" style="flex-wrap: wrap;">
+                <div>
+                    <h2 id="storeTitle" style="color: var(--gold); font-size: 1.4rem;"></h2>
+                    <div id="storeSubtitle" class="muted"></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn-outline" onclick="showQrModal(activeBizId)">Store QR Code</button>
+                    <button class="btn-outline" onclick="openOwnerLogin(activeBizId)">Owner Manage</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expired Lock Screen for Customers -->
+        <div id="storeLockedBox" class="card-panel hidden" style="text-align:center; border-color: var(--danger);">
+            <h3 style="color: var(--danger); margin-bottom: 6px;">Yeh Digital Menu Abhi Temporarily Inactive Hai</h3>
+            <p class="muted">Yeh 1-diwasiya free trial ke baad ka subscription lock screen hai. Agar aap is restaurant ke owner hain, to niche login karke plan renew karein.</p>
+            <button class="btn" style="margin-top: 14px;" onclick="openOwnerLogin(activeBizId)">Owner Login & Renew Plan</button>
+        </div>
+
+        <!-- Active Menu & Reviews -->
+        <div id="storeActiveContent">
+            <h3 style="margin-bottom: 12px; color: var(--gold);">Menu Items</h3>
+            <div id="menuGrid" class="grid"></div>
+
+            <div class="card-panel" style="margin-top: 24px;">
+                <h3 style="color: var(--gold); margin-bottom: 8px;">Customer Ratings & Feedback</h3>
+                <input type="text" id="revName" placeholder="Aapka naam">
+                <select id="revStars">
+                    <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                    <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                    <option value="3">⭐⭐⭐ (3/5)</option>
+                    <option value="2">⭐⭐ (2/5)</option>
+                    <option value="1">⭐ (1/5)</option>
+                </select>
+                <textarea id="revText" rows="2" placeholder="Khane aur service ke baare mein likhein..."></textarea>
+                <button class="btn" style="margin-top: 10px;" onclick="submitReview()">Submit Review</button>
+                <div id="reviewsContainer" style="margin-top: 16px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. RESTAURANT OWNER DASHBOARD -->
+    <section id="ownerView" class="hidden">
+        <div id="ownerSubBanner" class="alert-warn hidden"></div>
+
+        <div class="card-panel">
+            <div class="flex-between" style="flex-wrap: wrap;">
+                <div>
+                    <h2 id="ownTitle" style="color: var(--gold);">Owner Dashboard</h2>
+                    <div id="ownMeta" class="muted"></div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <span id="ownStatusBadge" class="badge"></span>
+                    <button class="btn-outline" onclick="openStorefront(activeBizId)">View Live Menu</button>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:center; margin-top:16px;">
+                <div class="qr-frame">
+                    <div id="ownQrBox"></div>
+                    <strong id="ownQrName" style="font-size:0.82rem;"></strong>
+                </div>
+                <div style="flex:1; min-width:240px;">
+                    <p class="muted" style="margin-bottom:6px;">Apne restaurant ki tables par lagane ke liye is QR ko download/print karein:</p>
+                    <div class="url-box" id="ownShareLink"></div>
+                    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                        <button class="btn" onclick="downloadQrImage('ownQrBox', activeBizId)">Download QR PNG</button>
+                        <button class="btn-outline" onclick="copyText('ownShareLink')">Copy Link</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription & Monthly Renewal Box -->
+        <div class="card-panel" style="border-color: var(--gold);">
+            <h3 style="color: var(--gold);">Subscription & Monthly Billing</h3>
+            <p id="ownSubDetails" class="muted" style="margin: 6px 0 12px;"></p>
+            <div style="background: var(--bg); padding: 14px; border-radius: 10px; border: 1px dashed var(--gold);">
+                <p style="font-size:0.9rem;">Monthly Plan Fee: <strong style="color:var(--gold);">₹<span id="planPriceDisplay">299</span> / month</strong></p>
+                <p class="muted" style="margin: 4px 0 10px;">Platform UPI ID: <strong id="platformUpiDisplay" style="color:#fff;"></strong></p>
+                <a id="renewUpiLink" href="#" class="btn-success">Pay Monthly Fee via UPI App</a>
+                <div style="margin-top: 12px;">
+                    <label>Payment ke baad 12-digit UTR / Transaction ID yahan submit karein:</label>
+                    <div style="display:flex; gap:8px; margin-top:5px;">
+                        <input type="text" id="renewUtrInput" style="margin-top:0;" placeholder="e.g. 432198765432">
+                        <button class="btn" onclick="submitRenewalRequest()">Submit UTR</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Store Settings -->
+        <div class="card-panel">
+            <h3 style="color: var(--gold);">1. Store & Customer UPI Settings</h3>
+            <label>Restaurant Name</label>
+            <input type="text" id="setBizName">
+            <label>Category</label>
+            <input type="text" id="setBizCat">
+            <label>Aapki UPI ID (Customer payments ke liye)</label>
+            <input type="text" id="setBizUpi">
+            <label>Address / City</label>
+            <input type="text" id="setBizAddr">
+            <button class="btn" style="margin-top: 12px;" onclick="saveStoreSettings()">Save Settings</button>
+        </div>
+
+        <!-- Add Menu Item -->
+        <div class="card-panel">
+            <h3 style="color: var(--gold);">2. Add Menu Item</h3>
+            <label>Dish Name</label>
+            <input type="text" id="mName" placeholder="e.g. Paneer Butter Masala">
+            <label>Price (₹)</label>
+            <input type="number" id="mPrice" placeholder="e.g. 220">
+            <label>Food Photo URL (https://...)</label>
+            <input type="text" id="mImg" placeholder="https://...">
+            <label>Short Description</label>
+            <input type="text" id="mDesc" placeholder="Rich creamy gravy with soft paneer cubes">
+            <button class="btn" style="margin-top: 12px;" onclick="addMenuItem()">+ Add Item to Menu</button>
+
+            <div id="ownerMenuContainer" style="margin-top: 18px;"></div>
+        </div>
+
+        <!-- Live Incoming Orders -->
+        <div class="card-panel">
+            <h3 style="color: var(--gold);">3. Live Customer Orders</h3>
+            <div id="ownerOrdersContainer" style="margin-top: 12px;"></div>
+        </div>
+    </section>
+
+    <!-- 4. PLATFORM SUPER ADMIN VIEW -->
+    <section id="superAdminView" class="hidden">
+        <div class="card-panel" style="border-color: var(--gold);">
+            <h2 style="color: var(--gold);">Platform Super Admin Panel</h2>
+            <p class="muted">Yahan se aap apni subscription UPI ID set kar sakte hain aur sabhi restaurants ka plan activate/renew kar sakte hain.</p>
+
+            <label>Aapki Platform UPI ID (Jahan restaurant owners monthly fee bhejenge)</label>
+            <input type="text" id="saUpiId" placeholder="ansh@okaxis">
+            <label>Monthly Subscription Fee (₹)</label>
+            <input type="number" id="saPlanPrice" placeholder="299">
+            <label>Free Trial Days</label>
+            <input type="number" id="saTrialDays" placeholder="1">
+            <button class="btn" style="margin-top: 12px;" onclick="savePlatformSettings()">Save Platform Settings</button>
+        </div>
+
+        <div class="card-panel">
+            <h3 style="color: var(--gold); margin-bottom: 10px;">All Registered Restaurants & Renewals</h3>
+            <div id="saBusinessList"></div>
+        </div>
+    </section>
+
+</div>
+
+<!-- FLOATING CART BAR -->
+<div class="cart-bar" id="cartBar">
+    <div class="cart-wrap">
+        <div>
+            <strong id="cartText" style="color: var(--gold);">0 Items • ₹0</strong>
+        </div>
+        <button class="btn" onclick="openCheckout()">View Cart & Pay</button>
+    </div>
+</div>
+
+<!-- MODAL: REGISTER RESTAURANT -->
+<div class="modal" id="registerModal">
+    <div class="modal-card">
+        <div class="modal-top">
+            <h3 style="color: var(--gold);">Register Your Restaurant</h3>
+            <button class="btn-outline" style="padding:2px 9px;" onclick="closeModal('registerModal')">&times;</button>
+        </div>
+        <div class="alert-warn" style="margin-bottom:12px;">
+            🎉 <strong>1-Day Free Trial Activated:</strong> Store bante hi 24 ghante ke liye menu active rahega. Uske baad ₹299/month ka billing applicable hoga.
+        </div>
+        <label>Restaurant Name *</label>
+        <input type="text" id="regName" placeholder="e.g. Spice Garden">
+        <label>Category *</label>
+        <input type="text" id="regCat" placeholder="e.g. Family Restaurant / Cafe">
+        <label>Your Business UPI ID (Customer payments ke liye) *</label>
+        <input type="text" id="regUpi" placeholder="e.g. restaurant@okicici">
+        <label>City & Address *</label>
+        <input type="text" id="regAddr" placeholder="e.g. Gomti Nagar, Lucknow">
+        <label>Set Owner Security PIN (Minimum 4 chars) *</label>
+        <input type="password" id="regPin" placeholder="Apna secret PIN banayein">
+        <button class="btn" style="width:100%; margin-top:16px;" onclick="registerRestaurant()">Create Store & Generate QR</button>
+    </div>
+</div>
+<!-- MODAL: QR POPUP -->
+<div class="modal" id="qrModal">
+    <div class="modal-card" style="text-align:center;">
+        <div class="modal-top">
+            <h3 id="qrModalName" style="color: var(--gold);">Restaurant QR</h3>
+            <button class="btn-outline" style="padding:2px 9px;" onclick="closeModal('qrModal')">&times;</button>
+        </div>
+        <div class="qr-frame">
+            <div id="popupQrBox"></div>
+            <strong id="popupQrId" style="font-size:0.8rem;"></strong>
+        </div>
+        <div class="url-box" id="popupQrUrl" style="margin: 10px 0;"></div>
+        <button class="btn" onclick="downloadQrImage('popupQrBox', popupBizId)">Download QR Image</button>
+    </div>
+</div>
+
+<!-- MODAL: CUSTOMER CHECKOUT -->
+<div class="modal" id="checkoutModal">
+    <div class="modal-card">
+        <div class="modal-top">
+            <h3 style="color: var(--gold);">Complete Order & UPI Pay</h3>
+            <button class="btn-outline" style="padding:2px 9px;" onclick="closeModal('checkoutModal')">&times;</button>
+        </div>
+        <div id="checkoutList" style="margin-bottom: 12px;"></div>
+        <label>Aapka Naam *</label>
+        <input type="text" id="cName" placeholder="Customer Name">
+        <label>Table Number / Delivery Address *</label>
+        <input type="text" id="cTable" placeholder="e.g. Table 5">
+
+        <div class="card-panel" style="margin-top: 12px; text-align: center; border-style: dashed; border-color: var(--gold);">
+            <p class="muted">Restaurant UPI ID: <strong id="cUpiId" style="color: var(--gold);"></strong></p>
+            <a id="cUpiBtn" href="#" class="btn-success" style="margin-top: 8px;">Pay via UPI App</a>
+            <p class="muted" style="margin-top: 6px; font-size: 0.78rem;">UPI payment karne ke baad Transaction/UTR ID niche daalein</p>
+        </div>
+
+        <label>UPI UTR / Reference Number</label>
+        <input type="text" id="cUtr" placeholder="12-digit UTR ID">
+        <button class="btn" style="width:100%; margin-top: 14px;" onclick="placeOrder()">Confirm & Send Order</button>
+    </div>
+</div>
+
+<script type="module">
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+        getFirestore, collection, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
+        onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    
+
+    // ==========================================
+    // APNA FIREBASE CONFIG YAHAN PASTE KAREIN
+    // ==========================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyBz22hTJz1usCp7S8D8RngYh-l0GYllUYw",
+        authDomain: "universe-x-qr-maker.firebaseapp.com",
+        projectId: "universe-x-qr-maker",
+        storageBucket: "universe-x-qr-maker.firebasestorage.app",
+        messagingSenderId: "278052780503333882780503333880333388",
+        appId: "1:278050333388:web:da90d6c35c47fba5ddd869"
+    };
+
+
+    const SUPER_ADMIN_PASS = "AnshMaster@2026";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let businesses = [];
+    let activeBizId = null;
+    let activeBiz = null;
+    let currentOwnerPinHash = "";
+    let popupBizId = "";
+    let cart = [];
+
+    let platformConfig = {
+        adminUpi: "yourname@okaxis",
+        monthlyPrice: 299,
+        trialDays: 1
+    };
+
+    let unsubMenu = null;
+    let unsubReviews = null;
+    let unsubOrders = null;
+
+    async function hashPin(pin) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(pin.trim());
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function slugify(text) {
+        return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store";
+    }
+
+    function getStoreUrl(bizId) {
+        const u = new URL(window.location.href);
+        u.search = "";
+        u.hash = "";
+        u.searchParams.set("store", bizId);
+        return u.toString();
+    }
+
+    function renderQr(elementId, text, size = 165) {
+        const box = document.getElementById(elementId);
+        box.innerHTML = "";
+        new QRCode(box, {
+            text,
+            width: size,
+            height: size,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    }
+
+    window.downloadQrImage = (containerId, fileName) => {
+        const canvas = document.querySelector(`#${containerId} canvas`);
+        const img = document.querySelector(`#${containerId} img`);
+        const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : null);
+        if (!dataUrl) return alert("QR ready nahi hai.");
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `${fileName || "restaurant"}-qr.png`;
+        a.click();
+    };
+
+    onSnapshot(doc(db, "platform", "config"), (snap) => {
+        if (snap.exists()) {
+            platformConfig = { ...platformConfig, ...snap.data() };
+        }
+        document.getElementById("saUpiId").value = platformConfig.adminUpi;
+        document.getElementById("saPlanPrice").value = platformConfig.monthlyPrice;
+        document.getElementById("saTrialDays").value = platformConfig.trialDays;
+    });
+
+    onSnapshot(collection(db, "businesses"), (snap) => {
+        businesses = [];
+        snap.forEach(d => businesses.push({ id: d.id, ...d.data() }));
+        renderDirectory();
+        renderSuperAdminList();
+
+        const params = new URLSearchParams(window.location.search);
+        const storeParam = params.get("store");
+        if (storeParam && !activeBizId) {
+            openStorefront(storeParam);
+        }
+    });
+
+    function isSubscriptionActive(biz) {
+        return Number(biz.validUntil || 0) > Date.now();
+    }
+
+    function formatDate(ts) {
+        if (!ts) return "N/A";
+        return new Date(Number(ts)).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function daysLeft(ts) {
+        const diff = Number(ts || 0) - Date.now();
+        return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    }
+
+    window.renderDirectory = () => {
+        const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+        const grid = document.getElementById("directoryGrid");
+        const list = businesses.filter(b =>
+            (b.name || "").toLowerCase().includes(q) ||
+            (b.address || "").toLowerCase().includes(q) ||
+            (b.category || "").toLowerCase().includes(q)
+        );
+
+        if (!list.length) {
+            grid.innerHTML = `<div class="card-panel"><p class="muted">Abhi koi restaurant listed nahi hai.</p></div>`;
+            return;
+        }
+
+        grid.innerHTML = list.map(b => {
+            const active = isSubscriptionActive(b);
+            return `
+                <div class="item-card">
+                    <div class="item-body">
+                        <div>
+                            <div class="flex-between" style="margin-bottom:6px;">
+                                <span class="item-title">${esc(b.name)}</span>
+                                <span class="badge ${active ? 'badge-active' : 'badge-expired'}">${active ? 'Active' : 'Renewal Due'}</span>
+                            </div>
+                            <p class="muted">${esc(b.category || "Restaurant")} • ${esc(b.address || "")}</p>
+                        </div>
+                        <div class="flex-between" style="margin-top:14px;">
+                            <button class="btn" onclick="openStorefront('${b.id}')">Open Menu</button>
+                            <button class="btn-outline" onclick="showQrModal('${b.id}')">QR Code</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    };
+
+    window.registerRestaurant = async () => {
+        const name = document.getElementById("regName").value.trim();
+        const category = document.getElementById("regCat").value.trim();
+        const upiId = document.getElementById("regUpi").value.trim();
+        const address = document.getElementById("regAddr").value.trim();
+        const pin = document.getElementById("regPin").value.trim();
+
+        if (!name || !category || !upiId || !address || pin.length < 4) {
+            return alert("Saari details aur kam se kam 4-digit PIN bharna zaroori hai!");
+        }
+
+        const bizId = `${slugify(name)}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const pinHash = await hashPin(pin);
+        const validUntil = Date.now() + (Number(platformConfig.trialDays || 1) * 24 * 60 * 60 * 1000);
+
+        await setDoc(doc(db, "businesses", bizId), {
+            name,
+            category,
+            upiId,
+            address,
+            pinHash,
+            validUntil,
+            pendingUtr: "",
+            createdAt: Date.now()
+        });
+
+        closeModal("registerModal");
+        ["regName", "regCat", "regUpi", "regAddr", "regPin"].forEach(id => document.getElementById(id).value = "");
+
+        alert(`Badhai ho! Aapka Store ID hai: ${bizId}`);
+        currentOwnerPinHash = pinHash;
+        openOwnerDashboard(bizId);
+    };
+
+    window.showQrModal = (bizId) => {
+        const biz = businesses.find(x => x.id === bizId);
+        if (!biz) return;
+        popupBizId = bizId;
+        const url = getStoreUrl(bizId);
+        document.getElementById("qrModalName").innerText = biz.name;
+        document.getElementById("popupQrId").innerText = `Store ID: ${bizId}`;
+        document.getElementById("popupQrUrl").innerText = url;
+        renderQr("popupQrBox", url, 190);
+        openModal("qrModal");
+    };
+
+    function clearListeners() {
+        if (unsubMenu) unsubMenu();
+        if (unsubReviews) unsubReviews();
+        if (unsubOrders) unsubOrders();
+    }
+
+    window.switchView = function(viewId) {
+        ["homeView", "storeView", "ownerView", "superAdminView"].forEach(v => {
+            document.getElementById(v).classList.toggle("hidden", v !== viewId);
+        });
+    };
+
+    window.goHome = () => {
+        clearListeners();
+        activeBizId = null;
+        activeBiz = null;
+        cart = [];
+        updateCartBar();
+        const u = new URL(window.location.href);
+        u.searchParams.delete("store");
+        window.history.replaceState({}, "", u.toString());
+        window.switchView("homeView");
+    };
+
+    window.openStorefront = async (bizId) => {
+        clearListeners();
+        cart = [];
+        updateCartBar();
+
+        const snap = await getDoc(doc(db, "businesses", bizId));
+        if (!snap.exists()) {
+            alert("Yeh restaurant link valid nahi hai.");
+            return goHome();
+        }
+
+        activeBizId = bizId;
+        activeBiz = { id: bizId, ...snap.data() };
+
+        const u = new URL(window.location.href);
+        u.searchParams.set("store", bizId);
+        window.history.replaceState({}, "", u.toString());
+
+        window.switchView("storeView");
+        document.getElementById("storeTitle").innerText = activeBiz.name;
+        document.getElementById("storeSubtitle").innerText = `${activeBiz.category} • ${activeBiz.address}`;
+
+        const active = isSubscriptionActive(activeBiz);
+        document.getElementById("storeLockedBox").classList.toggle("hidden", active);
+        document.getElementById("storeActiveContent").classList.toggle("hidden", !active);
+
+        if (!active) return;
+
+        unsubMenu = onSnapshot(collection(db, "businesses", bizId, "menu"), (mSnap) => {
+            const grid = document.getElementById("menuGrid");
+            if (mSnap.empty) {
+                grid.innerHTML = `<div class="card-panel"><p class="muted">Is restaurant ne abhi menu add nahi kiya hai.</p></div>`;
+                return;
+            }
+            let html = "";
+            mSnap.forEach(d => {
+                const it = d.data();
+                const img = it.img || "https://via.placeholder.com/400x240?text=Delicious+Food";
+                html += `
+                    <div class="item-card">
+                        <img src="${esc(img)}" alt="${esc(it.name)}">
+                        <div class="item-body">
+                            <div>
+                                <div class="item-title">${esc(it.name)}</div>
+                                <p class="muted" style="margin: 5px 0 12px;">${esc(it.desc || "")}</p>
+                            </div>
+                            <div class="flex-between">
+                                <strong style="font-size:1.05rem;">₹${Number(it.price) || 0}</strong>
+                                <button class="btn" onclick="addToCart('${d.id}', '${escJs(it.name)}', ${Number(it.price) || 0})">+ Add</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        });
+
+        unsubReviews = onSnapshot(query(collection(db, "businesses", bizId, "reviews"), orderBy("createdAt", "desc")), (rSnap) => {
+            const box = document.getElementById("reviewsContainer");
+            if (rSnap.empty) {
+                box.innerHTML = `<p class="muted">Abhi koi review nahi hai.</p>`;
+                return;
+            }
+            let html = "";
+            rSnap.forEach(d => {
+                const r = d.data();
+                html += `
+                    <div style="border-top: 1px solid var(--border); padding: 10px 0;">
+                        <strong>${esc(r.name)}</strong> <span style="color:var(--gold);">${"⭐".repeat(Number(r.stars) || 5)}</span>
+                        <p class="muted" style="margin-top:3px;">${esc(r.text)}</p>
+                    </div>
+                `;
+            });
+            box.innerHTML = html;
+        });
+    };
+
+    window.addToCart = (id, name, price) => {
+        cart.push({ id, name, price });
+        updateCartBar();
+    };
+
+    function updateCartBar() {
+        const bar = document.getElementById("cartBar");
+        if (!activeBizId || cart.length === 0) {
+            bar.style.display = "none";
+            return;
+        }
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        document.getElementById("cartText").innerText = `${cart.length} Items • Total ₹${total}`;
+        bar.style.display = "block";
+    }
+
+    window.openCheckout = () => {
+        if (!cart.length || !activeBiz) return;
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        document.getElementById("checkoutList").innerHTML = cart.map((item, idx) => `
+            <div class="flex-between" style="padding: 5px 0;">
+                <span>${esc(item.name)} — ₹${item.price}</span>
+                <button class="btn-danger" onclick="removeCart(${idx})">Remove</button>
+            </div>
+        `).join("") + `<hr style="border-color:var(--border); margin:8px 0;"><div class="flex-between"><strong>Grand Total</strong><strong style="color:var(--gold);">₹${total}</strong></div>`;
+
+        document.getElementById("cUpiId").innerText = activeBiz.upiId;
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(activeBiz.upiId)}&pn=${encodeURIComponent(activeBiz.name)}&am=${total}&cu=INR`;
+        const btn = document.getElementById("cUpiBtn");
+        btn.href = upiUrl;
+        btn.innerText = `Pay ₹${total} via UPI App`;
+        openModal("checkoutModal");
+    };
+
+    window.removeCart = (idx) => {
+        cart.splice(idx, 1);
+        updateCartBar();
+        if (!cart.length) closeModal("checkoutModal");
+        else openCheckout();
+    };
+
+    window.placeOrder = async () => {
+        const customerName = document.getElementById("cName").value.trim();
+        const tableNo = document.getElementById("cTable").value.trim();
+        const utr = document.getElementById("cUtr").value.trim();
+        const total = cart.reduce((s, i) => s + i.price, 0);
+
+        if (!customerName || !tableNo) return alert("Naam aur Table Number / Address bharna zaroori hai!");
+
+        await addDoc(collection(db, "businesses", activeBizId, "orders"), {
+            customerName,
+            tableNo,
+            utr,
+            items: cart.map(i => `${i.name} (₹${i.price})`).join(", "),
+            total,
+            createdAt: Date.now()
+        });
+
+        cart = [];
+        updateCartBar();
+        closeModal("checkoutModal");
+        ["cName", "cTable", "cUtr"].forEach(id => document.getElementById(id).value = "");
+        alert("Order confirm ho gaya!");
+    };
+
+    window.submitReview = async () => {
+        if (!activeBizId) return;
+        const name = document.getElementById("revName").value.trim();
+        const stars = Number(document.getElementById("revStars").value);
+        const text = document.getElementById("revText").value.trim();
+        if (!name || !text) return alert("Naam aur review likhein!");
+
+        await addDoc(collection(db, "businesses", activeBizId, "reviews"), {
+            name, stars, text, createdAt: Date.now()
+        });
+        document.getElementById("revName").value = "";
+        document.getElementById("revText").value = "";
+        alert("Review submit ho gaya!");
+    };
+
+    window.openOwnerLogin = async (presetId = "") => {
+        const bizId = (presetId || prompt("Apna Store ID daalein:") || "").trim();
+        if (!bizId) return;
+
+        const snap = await getDoc(doc(db, "businesses", bizId));
+        if (!snap.exists()) return alert("Yeh Store ID nahi mila!");
+
+        const pin = prompt("Apna Owner Security PIN daalein:");
+        if (!pin) return;
+
+        const enteredHash = await hashPin(pin);
+        if (enteredHash !== snap.data().pinHash) {
+            return alert("Galat Security PIN!");
+        }
+
+        currentOwnerPinHash = enteredHash;
+        openOwnerDashboard(bizId);
+    };
+
+    async function openOwnerDashboard(bizId) {
+        clearListeners();
+        cart = [];
+        updateCartBar();
+
+        const snap = await getDoc(doc(db, "businesses", bizId));
+        if (!snap.exists()) return;
+
+        activeBizId = bizId;
+        activeBiz = { id: bizId, ...snap.data() };
+        window.switchView("ownerView");
+
+        const active = isSubscriptionActive(activeBiz);
+        const remDays = daysLeft(activeBiz.validUntil);
+        const badge = document.getElementById("ownStatusBadge");
+        badge.className = `badge ${active ? "badge-active" : "badge-expired"}`;
+        badge.innerText = active ? `Active (${remDays} days left)` : "Expired - Payment Due";
+
+        const banner = document.getElementById("ownerSubBanner");
+        if (!active) {
+            banner.classList.remove("hidden");
+            banner.innerText = "⚠️ Aapka plan expire ho chuka hai. Niche UPI payment karke UTR submit karein taaki menu chalu ho sake.";
+        } else if (remDays <= 2) {
+            banner.classList.remove("hidden");
+            banner.innerText = `⏳ Reminder: Aapka plan ${remDays} din mein expire hone wala hai. Samay par renewal payment kar dein.`;
+        } else {
+            banner.classList.add("hidden");
+        }
+
+        document.getElementById("ownTitle").innerText = `${activeBiz.name} — Dashboard`;
+        document.getElementById("ownMeta").innerText = `Store ID: ${bizId} • Valid till: ${formatDate(activeBiz.validUntil)}`;
+        document.getElementById("ownQrName").innerText = activeBiz.name;
+        const shareUrl = getStoreUrl(bizId);
+        document.getElementById("ownShareLink").innerText = shareUrl;
+        renderQr("ownQrBox", shareUrl, 165);
+
+        document.getElementById("ownSubDetails").innerText = `Plan Expiry Date: ${formatDate(activeBiz.validUntil)} ${activeBiz.pendingUtr ? "| Last Submitted UTR: " + activeBiz.pendingUtr : ""}`;
+        document.getElementById("planPriceDisplay").innerText = platformConfig.monthlyPrice;
+        document.getElementById("platformUpiDisplay").innerText = platformConfig.adminUpi;
+       document.getElementById("renewUpiLink").href =
+            `upi://pay?pa=${encodeURIComponent(platformConfig.adminUpi)}&pn=${encodeURIComponent("QR Dine Pro Subscription")}&am=${platformConfig.monthlyPrice}&cu=INR&tn=${encodeURIComponent("Renew " + bizId)}`;
+
+        document.getElementById("setBizName").value = activeBiz.name || "";
+        document.getElementById("setBizCat").value = activeBiz.category || "";
+        document.getElementById("setBizUpi").value = activeBiz.upiId || "";
+        document.getElementById("setBizAddr").value = activeBiz.address || "";
+
+        unsubMenu = onSnapshot(collection(db, "businesses", bizId, "menu"), (mSnap) => {
+            const box = document.getElementById("ownerMenuContainer");
+            if (mSnap.empty) {
+                box.innerHTML = `<p class="muted">Abhi koi item add nahi kiya gaya hai.</p>`;
+                return;
+            }
+            let html = "";
+            mSnap.forEach(d => {
+                const it = d.data();
+                html += `
+                    <div class="flex-between" style="border-top: 1px solid var(--border); padding: 9px 0;">
+                        <div><strong>${esc(it.name)}</strong> — ₹${it.price}</div>
+                        <button class="btn-danger" onclick="deleteMenuItem('${d.id}')">Delete</button>
+                    </div>
+                `;
+            });
+            box.innerHTML = html;
+        });
+
+        unsubOrders = onSnapshot(query(collection(db, "businesses", bizId, "orders"), orderBy("createdAt", "desc")), (oSnap) => {
+            const box = document.getElementById("ownerOrdersContainer");
+            if (oSnap.empty) {
+                box.innerHTML = `<p class="muted">Abhi koi live order nahi hai.</p>`;
+                return;
+            }
+            let html = "";
+            oSnap.forEach(d => {
+                const o = d.data();
+                html += `
+                    <div style="border-top: 1px solid var(--border); padding: 11px 0;">
+                        <div class="flex-between">
+                            <strong>${esc(o.customerName)} (${esc(o.tableNo)})</strong>
+                            <button class="btn-danger" onclick="completeOrder('${d.id}')">Done / Clear</button>
+                        </div>
+                        <p class="muted" style="margin: 4px 0;">${esc(o.items)}</p>
+                        <div style="font-size: 0.85rem; color: var(--gold);">Total: ₹${o.total} ${o.utr ? "• UTR: " + esc(o.utr) : ""}</div>
+                    </div>
+                `;
+            });
+            box.innerHTML = html;
+        });
+    }
+
+    window.submitRenewalRequest = async () => {
+        if (!activeBizId) return;
+        const utr = document.getElementById("renewUtrInput").value.trim();
+        if (utr.length < 6) return alert("Valid UTR / Transaction ID daalein!");
+
+        await updateDoc(doc(db, "businesses", activeBizId), {
+            pendingUtr: utr,
+            pinHash: currentOwnerPinHash
+        });
+        document.getElementById("renewUtrInput").value = "";
+        alert("Aapka UTR submit ho gaya hai!");
+        openOwnerDashboard(activeBizId);
+    };
+
+    window.saveStoreSettings = async () => {
+        if (!activeBizId) return;
+        const name = document.getElementById("setBizName").value.trim();
+        const category = document.getElementById("setBizCat").value.trim();
+        const upiId = document.getElementById("setBizUpi").value.trim();
+        const address = document.getElementById("setBizAddr").value.trim();
+        if (!name || !upiId) return alert("Name aur UPI ID zaroori hai.");
+
+        await updateDoc(doc(db, "businesses", activeBizId), {
+            name, category, upiId, address,
+            pinHash: currentOwnerPinHash
+        });
+        alert("Settings save ho gayi!");
+    };
+
+    window.addMenuItem = async () => {
+        if (!activeBizId) return;
+        const name = document.getElementById("mName").value.trim();
+        const price = Number(document.getElementById("mPrice").value);
+        const img = document.getElementById("mImg").value.trim();
+        const desc = document.getElementById("mDesc").value.trim();
+        if (!name || !price) return alert("Dish ka naam aur price daalein.");
+
+        await addDoc(collection(db, "businesses", activeBizId, "menu"), {
+            name, price, img, desc,
+            ownerAuth: currentOwnerPinHash
+        });
+        ["mName", "mPrice", "mImg", "mDesc"].forEach(id => document.getElementById(id).value = "");
+        alert("Dish add ho gayi!");
+    };
+
+    window.deleteMenuItem = async (id) => {
+        if (!activeBizId) return;
+        await deleteDoc(doc(db, "businesses", activeBizId, "menu", id));
+    };
+
+    window.completeOrder = async (id) => {
+        if (!activeBizId) return;
+        await deleteDoc(doc(db, "businesses", activeBizId, "orders", id));
+    };
+window.openSuperAdmin = async () => {
+    const email = prompt("Admin Email daalein:");
+    const password = prompt("Admin Password daalein:");
+    if (!email || !password) return;
+
+    try {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+        clearListeners();
+        window.switchView("superAdminView");
+        renderSuperAdminList();
+    } catch (err) {
+        alert("Login Failed: " + err.message);
+    
+};
+
+        window.switchView("superAdminView");
+        renderSuperAdminList();
+    };
+
+    window.savePlatformSettings = async () => {
+        const adminUpi = document.getElementById("saUpiId").value.trim();
+        const monthlyPrice = Number(document.getElementById("saPlanPrice").value) || 299;
+        const trialDays = Number(document.getElementById("saTrialDays").value) || 1;
+        if (!adminUpi) return alert("Apni UPI ID daalein.");
+
+        await setDoc(doc(db, "platform", "config"), { adminUpi, monthlyPrice, trialDays });
+        alert("Platform settings save ho gayi!");
+    };
+
+    function renderSuperAdminList() {
+        const box = document.getElementById("saBusinessList");
+        if (!box) return;
+        if (!businesses.length) {
+            box.innerHTML = `<p class="muted">Abhi koi restaurant registered nahi hai.</p>`;
+            return;
+        }
+        box.innerHTML = businesses.map(b => {
+            const active = isSubscriptionActive(b);
+            return `
+                <div style="border-top: 1px solid var(--border); padding: 12px 0;">
+                    <div class="flex-between" style="flex-wrap: wrap;">
+                        <div>
+                            <strong>${esc(b.name)}</strong> <span class="muted">(${b.id})</span><br>
+                            <span class="muted">Valid Till: ${formatDate(b.validUntil)} ${b.pendingUtr ? "• <strong style='color:var(--warning);'>Pending UTR: " + esc(b.pendingUtr) + "</strong>" : ""}</span>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <span class="badge ${active ? 'badge-active' : 'badge-expired'}">${active ? 'Active' : 'Expired'}</span>
+                            <button class="btn-success" style="padding:6px 12px; font-size:0.82rem;" onclick="renewRestaurant('${b.id}', 30)">Renew +30 Days</button>
+                            <button class="btn-danger" onclick="expireRestaurantNow('${b.id}')">Lock Now</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    window.renewRestaurant = async (bizId, days) => {
+        const biz = businesses.find(x => x.id === bizId);
+        if (!biz) return;
+        const baseTime = Math.max(Number(biz.validUntil || 0), Date.now());
+        const newValidUntil = baseTime + (days * 24 * 60 * 60 * 1000);
+
+        await updateDoc(doc(db, "businesses", bizId), {
+            validUntil: newValidUntil,
+            pendingUtr: "",
+            pinHash: biz.pinHash
+        });
+        alert(`${biz.name} ka plan +${days} din ke liye extend ho gaya!`);
+    };
+
+    window.expireRestaurantNow = async (bizId) => {
+        const biz = businesses.find(x => x.id === bizId);
+        if (!biz) return;
+        await updateDoc(doc(db, "businesses", bizId), {
+            validUntil: Date.now() - 1000,
+            pinHash: biz.pinHash
+        });
+        alert(`${biz.name} ka menu lock kar diya gaya hai.`);
+    };
+
+    window.copyText = (elId) => {
+        const t = document.getElementById(elId).innerText;
+        navigator.clipboard?.writeText(t);
+        alert("Link copy ho gaya!");
+    };
+
+    window.openModal = (id) => document.getElementById(id).style.display = "block";
+    window.closeModal = (id) => document.getElementById(id).style.display = "none";
+
+    function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function escJs(s) {
+        return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+</script>
+
+</body>
+</html> 
+            
